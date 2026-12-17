@@ -1,0 +1,62 @@
+<!--
+  VIDEO HERO HOMEPAGE LAICA — "Metodo Italiano per Stare Bene"
+  ------------------------------------------------------------
+  Come usarlo (WordPress):
+  1. Carica in Media: laica-metodo.mp4, laica-metodo-mobile.mp4, laica-metodo-poster.jpg
+  2. Sostituisci i 3 percorsi qui sotto con gli URL della libreria Media
+  3. Sostituisci LINK_PAGINA_METODO con l'URL della pagina del Metodo
+  4. Incolla tutto (dal <style> al </div> finale) in un blocco "HTML personalizzato"
+
+  - Niente comandi: il <video> non ha l'attributo "controls"
+  - Parte da solo (autoplay + muted + playsinline: necessari per iPhone e Chrome)
+  - Si ferma sull'ultimo fotogramma (titolo + bottone visibili). Per ripeterlo
+    all'infinito aggiungi "loop" al tag <video>.
+  - Il bottone "Scopri di più" disegnato nel video diventa cliccabile grazie a
+    un link trasparente posizionato sopra.
+-->
+<style>
+  .laica-hero{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#9fd8d3}
+  .laica-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  /* nasconde il pulsante "play" che alcuni browser mostrano se l'autoplay è bloccato */
+  .laica-hero video::-webkit-media-controls,
+  .laica-hero video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+  /* area cliccabile sopra il bottone "Scopri di più" del video */
+  .laica-hero__cta{position:absolute;left:54.6%;top:59.2%;width:15.7%;height:7.3%;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .3s}
+  .laica-hero.is-ready .laica-hero__cta{opacity:1;pointer-events:auto}
+  .laica-hero__cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .laica-hero__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+
+<div class="laica-hero" id="laica-hero">
+  <video autoplay muted playsinline preload="auto"
+         poster="laica-metodo-poster.jpg"
+         disablepictureinpicture disableremoteplayback
+         aria-label="Metodo Italiano per Stare Bene">
+    <source src="laica-metodo-mobile.mp4" type="video/mp4" media="(max-width: 767px)">
+    <source src="laica-metodo.mp4" type="video/mp4">
+  </video>
+  <a class="laica-hero__cta" href="LINK_PAGINA_METODO">
+    <span class="laica-hero__sr">Scopri di più sul Metodo Italiano per Stare Bene</span>
+  </a>
+</div>
+
+<script>
+  (function () {
+    var hero = document.getElementById('laica-hero');
+    if (!hero) return;
+    var v = hero.querySelector('video');
+    var ready = function () { hero.classList.add('is-ready'); };
+    // il bottone compare nel video intorno ai 3 secondi: attivo il link da lì
+    v.addEventListener('timeupdate', function () { if (v.currentTime >= 3) ready(); });
+    v.addEventListener('ended', ready);
+    // se l'autoplay è bloccato (es. risparmio energetico su iPhone) resta il poster
+    // con titolo e bottone, quindi il link si attiva subito
+    var p = v.play && v.play();
+    if (p && p.catch) p.catch(ready);
+    // chi ha chiesto "riduci movimento" vede direttamente l'immagine finale
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.removeAttribute('autoplay'); v.pause(); ready();
+    }
+  })();
+</script>
